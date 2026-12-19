@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>RUNNING</title>
+  </head>
+  <body data-status="running">
+    <pre id="result">Ejecutando prueba de interfaz…</pre>
+    <iframe
+      id="app"
+      src="../index.html"
+      title="Aplicación bajo prueba"
+      style="position: fixed; left: -10000px; top: 0; width: 390px; height: 844px; border: 0"
+    ></iframe>
+    <iframe
+      id="invite"
+      src="../index.html#invite=6AhNolN8pkjO5F5VPbXXybKzdcYTZxCalBhUkMiOFRaKDJGOp0-PirTQXKr8ZOaiJqDxr3VYZoM3BzqyO3Kr82qRgIGFNv-k0Wlw2T1vVPxGU75CinszHdHpzyjxZ-_IhKnlHR7QgBPo7a2n9ewQ9sTkeiiHKrbqrQ&amp;key=mUEW6hOWhBLJa5qp2Alo0Q9cHyxfw9z6A1q0jxrmevE"
+      title="Invitación bajo prueba"
+      style="position: fixed; left: -10400px; top: 0; width: 390px; height: 844px; border: 0"
+    ></iframe>
+    <script>
+      const frame = document.querySelector("#app");
+      const inviteFrame = document.querySelector("#invite");
+      const output = document.querySelector("#result");
+
+      function assert(condition, message) {
+        if (!condition) throw new Error(message);
+      }
+
+      function waitFor(check, timeout = 5000) {
+        const start = Date.now();
+        return new Promise((resolve, reject) => {
+          const poll = () => {
+            try {
+              if (check()) return resolve();
+            } catch (error) {
+              return reject(error);
+            }
+            if (Date.now() - start >= timeout) return reject(new Error("Tiempo agotado esperando la interfaz"));
+            setTimeout(poll, 25);
+          };
+          poll();
+        });
+      }
+
+      async function run() {
+        await waitFor(() => frame.contentDocument?.documentElement.dataset.appReady === "true");
+        let doc = frame.contentDocument;
+
+        const nameInput = doc.querySelector("#participant-name");
+        nameInput.value = "Emily";
+        doc.querySelector("#add-participant").click();
+        nameInput.value = "Sofía";
+        doc.querySelector("#add-participant").click();
+
+        assert(doc.querySelectorAll(".participant-chip").length === 2, "No se agregaron las dos participantes");
+        assert(doc.querySelector("#participants").textContent.includes("Emily"), "Emily no aparece en la lista");
+        assert(doc.querySelector("#participants").textContent.includes("Sofía"), "Sofía no aparece en la lista");
+
+        doc.querySelector("#raffle-form").requestSubmit();
+        await waitFor(() => !doc.querySelector("#results-view").classList.contains("hidden"));
+
+        const shareItems = doc.querySelectorAll(".share-item");
+        assert(shareItems.length === 2, "El sorteo no generó dos enlaces privados");
+        const whatsappHref = shareItems[0].querySelector(".whatsapp").href;
+        const message = new URL(whatsappHref).searchParams.get("text");
+        const inviteUrl = message.match(/file:\/\/\/[^\s]+/)?.[0];
+        assert(inviteUrl, "El enlace privado local no fue generado");
+
+        output.textContent = "Sorteo generado; validando invitación cifrada…";
+        await waitFor(() =>
+          inviteFrame.contentDocument?.documentElement.dataset.appReady === "true" &&
+          !inviteFrame.contentDocument?.querySelector("#recipient-content").classList.contains("hidden")
+        );
+        doc = inviteFrame.contentDocument;
+
+        assert(doc.querySelector("#recipient-name").textContent === "Emily", "La invitación se abrió para la persona equivocada");
+        const reveal = doc.querySelector("#reveal-button");
+        reveal.click();
+
+        assert(doc.querySelector("#reveal-box").classList.contains("is-revealed"), "El botón no reveló el resultado");
+        assert(doc.querySelector("#assigned-name").textContent === "Sofía", "El resultado revelado no es correcto");
+        assert(doc.querySelector(".cool-dad-credit").textContent.includes("papá cool de Emily"), "Falta el crédito del papá cool");
+        assert(reveal.textContent === "Ocultar resultado", "El botón no cambió a ocultar");
+
+        reveal.click();
+        assert(!doc.querySelector("#reveal-box").classList.contains("is-revealed"), "El botón no volvió a ocultar el resultado");
+        assert(reveal.textContent === "Revelar mi amiga secreta", "El botón no volvió a su texto inicial");
+
+        document.body.dataset.status = "passed";
+        document.title = "PASS";
+        output.textContent = "PASS: agregar nombres → sortear → abrir invitación → revelar → ocultar";
+      }
+
+      run().catch((error) => {
+        document.body.dataset.status = "failed";
+        document.title = "FAIL";
+        output.textContent = `FAIL: ${error.message}\n${error.stack || ""}`;
+      });
+    </script>
+  </body>
+</html>

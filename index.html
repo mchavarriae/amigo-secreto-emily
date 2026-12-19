@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
+    <meta
+      name="description"
+      content="Organiza un amigo secreto sin cuentas, sin registros y con enlaces privados."
+    />
+    <title>Entre Nosotras — Amigo secreto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Entre Nosotras, inicio">
+          <span class="brand-mark">EN</span>
+          <span>Entre Nosotras</span>
+        </a>
+        <span class="privacy-pill">
+          <span class="privacy-dot"></span>
+          Privado y sin cuentas
+        </span>
+      </header>
+
+      <section id="organizer-view" class="view">
+        <div class="hero">
+          <p class="eyebrow">AMIGO SECRETO, SIN COMPLICACIONES</p>
+          <h1>Un detalle bonito.<br /><span>Cero enredos.</span></h1>
+          <p class="hero-copy">
+            Crea el sorteo, comparte un enlace privado por WhatsApp y deja que cada una
+            descubra a quién le toca.
+          </p>
+          <div class="hero-trust">
+            <span>Sin registros</span><i></i><span>Sin descargas</span><i></i><span>Gratis</span>
+          </div>
+        </div>
+
+        <form id="raffle-form" class="panel" novalidate>
+          <div class="step-heading">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Prepara el sorteo</h2>
+              <p>Solo tú verás esta pantalla.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="event-name">Nombre del grupo</label>
+            <input id="event-name" maxlength="45" placeholder="Ej. Amigas del cole" />
+          </div>
+
+          <div class="field">
+            <label for="participant-name">Participantes</label>
+            <div class="name-entry">
+              <input
+                id="participant-name"
+                maxlength="35"
+                autocomplete="off"
+                placeholder="Escribe un nombre"
+              />
+              <button id="add-participant" class="icon-button" type="button" aria-label="Agregar participante">
+                <span>+</span>
+              </button>
+            </div>
+            <p class="field-hint">Presiona Enter o + para agregar. Mínimo 2 personas.</p>
+            <div id="participants" class="participants" aria-live="polite"></div>
+          </div>
+
+          <div class="details-grid">
+            <div class="field">
+              <label for="event-date">Fecha <span>opcional</span></label>
+              <input id="event-date" type="date" />
+            </div>
+            <div class="field">
+              <label for="budget">Presupuesto <span>opcional</span></label>
+              <input id="budget" maxlength="30" placeholder="Ej. $20" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="event-note">Mensaje <span>opcional</span></label>
+            <textarea
+              id="event-note"
+              maxlength="160"
+              rows="3"
+              placeholder="Ej. No le cuentes a nadie quién te tocó 👀"
+            ></textarea>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert"></p>
+          <button id="draw-button" class="primary-button" type="submit">
+            <span>Hacer el sorteo</span>
+            <span class="button-arrow">↗</span>
+          </button>
+          <p class="security-note">
+            <span>◇</span> El sorteo ocurre en este dispositivo. No enviamos los nombres a ningún servidor.
+          </p>
+        </form>
+      </section>
+
+      <section id="results-view" class="view hidden">
+        <div class="results-intro">
+          <p class="eyebrow">SORTEO LISTO</p>
+          <h1>Ahora comparte<br /><span>cada enlace.</span></h1>
+          <p>
+            Envía cada invitación a la persona indicada. El resultado está cifrado y solo se
+            puede abrir desde su enlace privado.
+          </p>
+          <div class="summary-card">
+            <span id="summary-count">0</span>
+            <div><strong>participantes</strong><small id="summary-event"></small></div>
+          </div>
+        </div>
+
+        <div class="panel results-panel">
+          <div class="step-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2>Envía las invitaciones</h2>
+              <p>Una diferente para cada participante.</p>
+            </div>
+          </div>
+          <div id="share-list" class="share-list"></div>
+          <div class="results-actions">
+            <button id="copy-all" class="secondary-button" type="button">Copiar todos los enlaces</button>
+            <button id="new-draw" class="text-button" type="button">Crear otro sorteo</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="recipient-view" class="recipient-view hidden">
+        <div class="recipient-card">
+          <div class="recipient-topline">
+            <span class="brand-mark">EN</span>
+            <span>INVITACIÓN PRIVADA</span>
+          </div>
+          <div id="recipient-loading" class="recipient-loading">
+            <span class="loader"></span>
+            <p>Abriendo tu invitación…</p>
+          </div>
+          <div id="recipient-content" class="hidden">
+            <p id="recipient-event" class="eyebrow"></p>
+            <h1>Hola, <span id="recipient-name"></span>.</h1>
+            <p class="recipient-copy">Tu amiga secreta ya fue elegida. Cuando estés lista, descúbrela.</p>
+
+            <div id="reveal-box" class="reveal-box">
+              <div class="reveal-placeholder">
+                <span class="lock-icon">⌁</span>
+                <strong>Toca para revelar</strong>
+                <small>Solo tú deberías ver esta pantalla</small>
+              </div>
+              <div class="reveal-result" aria-hidden="true">
+                <small>TE TOCÓ REGALARLE A</small>
+                <strong id="assigned-name"></strong>
+                <span>Que siga siendo secreto 🤫</span>
+                <p class="cool-dad-credit">Esta app la hizo el papá cool de Emily JAJAJAJ</p>
+              </div>
+            </div>
+
+            <button id="reveal-button" class="primary-button reveal-button" type="button">
+              Revelar mi amiga secreta
+            </button>
+
+            <div id="recipient-details" class="recipient-details"></div>
+            <p id="recipient-note" class="recipient-note hidden"></p>
+          </div>
+          <div id="recipient-error" class="recipient-error hidden">
+            <span>!</span>
+            <h2>Este enlace no es válido</h2>
+            <p>Pídele a la organizadora que vuelva a enviarte tu invitación privada.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script defer src="./app.js"></script>
+  </body>
+</html>
